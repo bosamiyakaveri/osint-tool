@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OSINT Intel — Open Source Intelligence Platform</title>
+<link rel="stylesheet" href="/static/style.css">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="scanline"></div>
+<div class="noise"></div>
+<div class="container">
+
+  <!-- MODE GATE — shown first, hides input panel until selected -->
+  <div class="mode-gate" id="modeGate">
+    <div class="mode-gate-inner">
+      <div class="gate-logo"><span class="bracket">[</span><span class="logo-icon">◈</span><span class="bracket">]</span></div>
+      <h2 class="gate-title">OSINT <span class="accent">INTEL</span></h2>
+      <p class="gate-sub">Select your use case before scanning. This tool is for authorized research only.</p>
+
+      <div class="mode-cards">
+
+        <div class="mode-card" onclick="selectMode('self_audit')">
+          <div class="mode-icon">👤</div>
+          <div class="mode-name">Self Audit</div>
+          <div class="mode-desc">Find your own digital footprint — social accounts, gaming profiles, email exposure, username presence across 352+ sites.</div>
+          <div class="mode-tags"><span>Username Enum</span><span>Social Media</span><span>Email Intel</span><span>Gaming</span><span>Name Intel</span><span>IP Intel</span></div>
+          <div class="mode-cta">Scan Myself →</div>
+        </div>
+
+        <div class="mode-card" onclick="selectMode('pentest')">
+          <div class="mode-icon">🔐</div>
+          <div class="mode-name">Security Research</div>
+          <div class="mode-desc">For penetration testers and security researchers scanning infrastructure or accounts they are authorized to test.</div>
+          <div class="mode-tags"><span>Username Enum</span><span>Company Intel</span><span>DNS + Certs</span><span>IP Intel</span><span>Email Intel</span></div>
+          <div class="mode-cta">I Have Authorization →</div>
+        </div>
+
+        <div class="mode-card" onclick="selectMode('education')">
+          <div class="mode-icon">🎓</div>
+          <div class="mode-name">Education</div>
+          <div class="mode-desc">Learn OSINT techniques, explore how Google dorking works, understand public data exposure — without scanning real individuals.</div>
+          <div class="mode-tags"><span>Google Dorking</span><span>Company Lookup</span><span>Name Intel</span><span>No Live Scanning</span></div>
+          <div class="mode-cta">Learn OSINT →</div>
+        </div>
+
+        <div class="mode-card" onclick="selectMode('business')">
+          <div class="mode-icon">💼</div>
+          <div class="mode-name">Business / Lead Intel</div>
+          <div class="mode-desc">Company research, lead enrichment, and due diligence using consent-based public sources like Clearbit, DNS records, and Wikipedia.</div>
+          <div class="mode-tags"><span>Company Lookup</span><span>Email Intel</span><span>DNS Records</span><span>Wikipedia</span></div>
+          <div class="mode-cta">Research Company →</div>
+        </div>
+
+      </div>
+
+      <p class="gate-legal">
+        ⚠ By continuing you confirm this scan is <strong>authorized</strong> and conducted for a legitimate purpose.
+        Unauthorized scanning of individuals may violate privacy laws in your jurisdiction.
+      </p>
+    </div>
+  </div>
+
+  <!-- MAIN APP — hidden until mode selected -->
+  <div id="mainApp" style="display:none">
+
+    <header class="header">
+      <div class="header-left">
+        <div class="logo-mark"><span class="bracket">[</span><span class="logo-icon">◈</span><span class="bracket">]</span></div>
+        <div class="header-text">
+          <h1>OSINT <span class="accent">INTEL</span></h1>
+          <p class="tagline">Open-source intelligence aggregator — 352+ sources, 9 modules</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="mode-badge-wrap">
+          <span class="mode-active-badge" id="modeBadge">SELF AUDIT</span>
+          <button class="change-mode-btn" onclick="changeMode()">⟳ Change Mode</button>
+        </div>
+        <div class="api-keys-bar">
+          <span class="api-pill {{ 'active' if api_status.hibp else 'inactive' }}">{{ '●' if api_status.hibp else '○' }} HIBP</span>
+          <span class="api-pill {{ 'active' if api_status.hunter else 'inactive' }}">{{ '●' if api_status.hunter else '○' }} Hunter</span>
+          <span class="api-pill {{ 'active' if api_status.google_cse else 'inactive' }}">{{ '●' if api_status.google_cse else '○' }} GSE</span>
+        </div>
+        <div class="status-indicator"><span class="dot pulse"></span><span class="status-text">SYSTEM ONLINE</span></div>
+      </div>
+    </header>
+
+    <div class="terminal-bar">
+      <span class="term-path">osint@intel:~$</span>
+      <span class="term-cmd" id="termCmd">awaiting target parameters...</span>
+      <span class="cursor-blink">_</span>
+    </div>
+
+    <main class="main-grid">
+      <section class="input-panel">
+        <div class="panel-header">
+          <span class="panel-label">TARGET INPUT</span>
+          <span class="panel-badge">CLASSIFY</span>
+        </div>
+
+        <div class="input-group">
+          <label class="field-label"><span class="field-icon">◉</span> FULL NAME</label>
+          <input type="text" id="name" placeholder="e.g. John Doe" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="input-group">
+          <label class="field-label"><span class="field-icon">◉</span> USERNAME / HANDLE</label>
+          <input type="text" id="username" placeholder="e.g. johndoe99" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="input-group">
+          <label class="field-label"><span class="field-icon">◉</span> EMAIL ADDRESS</label>
+          <input type="email" id="email" placeholder="e.g. john@gmail.com" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="input-group">
+          <label class="field-label"><span class="field-icon">◉</span> COMPANY / EMPLOYER</label>
+          <input type="text" id="company" placeholder="e.g. Google" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="input-group">
+          <label class="field-label"><span class="field-icon">◉</span> COLLEGE / UNIVERSITY</label>
+          <input type="text" id="college" placeholder="e.g. MIT" autocomplete="off" spellcheck="false">
+        </div>
+
+        <button class="scan-btn" id="scanBtn" onclick="startScan()">
+          <span class="btn-icon">⬡</span>
+          <span class="btn-text">INITIATE SCAN</span>
+          <span class="btn-shortcut">↵</span>
+        </button>
+
+        <div class="module-list" id="moduleList">
+          <div class="module-label">ACTIVE MODULES FOR THIS MODE</div>
+        </div>
+
+        <div class="api-hint-box">
+          <div class="api-hint-title">⚡ BOOST RESULTS — Optional Free Keys</div>
+          <div class="api-hint-row"><span class="api-name">HIBP_API_KEY</span><a href="https://haveibeenpwned.com/API/Key" target="_blank">haveibeenpwned.com ↗</a></div>
+          <div class="api-hint-row"><span class="api-name">HUNTER_API_KEY</span><a href="https://hunter.io/api" target="_blank">hunter.io ↗</a></div>
+          <div class="api-hint-row"><span class="api-name">GOOGLE_CSE_KEY</span><a href="https://developers.google.com/custom-search" target="_blank">developers.google.com ↗</a></div>
+          <div class="api-hint-code">export HIBP_API_KEY=your_key<br>python app.py</div>
+        </div>
+
+        <div class="disclaimer">
+          <span class="warn-icon">⚠</span>
+          For authorized research only. Only scan yourself or systems/people you have explicit permission to investigate.
+        </div>
+      </section>
+
+      <section class="results-panel" id="resultsPanel">
+        <div class="idle-screen" id="idleScreen">
+          <div class="idle-icon">◈</div>
+          <div class="idle-title">AWAITING INPUT</div>
+          <div class="idle-sub">Enter target parameters and initiate scan</div>
+          <div class="idle-modules">
+            <span>USERNAME</span><span>EMAIL</span><span>SOCIAL</span><span>GAMING</span>
+            <span>COMPANY</span><span>DNS</span><span>CERTS</span><span>NAME INTEL</span>
+          </div>
+        </div>
+
+        <div class="scan-progress" id="scanProgress" style="display:none;">
+          <div class="progress-header">
+            <span class="prog-label">SCANNING</span>
+            <span class="prog-count" id="progCount">0 / 0 modules</span>
+          </div>
+          <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill"></div></div>
+          <div class="active-modules-grid" id="activeModules"></div>
+        </div>
+
+        <div id="resultsContainer"></div>
+
+        <div class="results-footer" id="resultsFooter" style="display:none;">
+          <button class="export-btn" onclick="exportJSON()">⬇ JSON</button>
+          <button class="export-btn" onclick="exportMarkdown()">⬇ Report</button>
+          <button class="clear-btn" onclick="clearResults()">✕ Clear</button>
+          <span class="result-summary" id="resultSummary"></span>
+        </div>
+      </section>
+    </main>
+  </div><!-- end mainApp -->
+
+</div>
+<script src="/static/script.js"></script>
+</body>
+</html>
